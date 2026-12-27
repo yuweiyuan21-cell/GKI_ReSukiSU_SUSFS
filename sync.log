@@ -1,0 +1,137 @@
+==> Downloading repo tool
+==> repo init (manifest common-android13-5.15-2024-11)
+warning: repo is not tracking a remote branch, so it will not receive updates
+warning: repo is not tracking a remote branch, so it will not receive updates
+Downloading manifest from https://android.googlesource.com/kernel/manifest
+
+repo has been initialized in /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel
+==> Pin kernel/common to release tag android13-5.15-2024-11_r11
+22:  <project path="common" name="kernel/common" revision="refs/tags/android13-5.15-2024-11_r11" upstream="android13-5.15-2024-11" dest-branch="android13-5.15-2024-11">
+31:  <project path="common-modules/virtual-device" name="kernel/common-modules/virtual-device" revision="cb03117b76f832cf7aef613ee38b6b945456b641" upstream="android13-5.15" dest-branch="android13-5.15" />
+==> repo sync
+: git config --file /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/manifests.git/config --includes --null --list 1>| 2>|
+: parsing /home/runner/.gitconfig
+: parsing /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/repo/.git/config
+warning: repo is not tracking a remote branch, so it will not receive updates; run `repo init --repo-rev=stable` to fix.
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/manifests.git
+: git fetch --depth=1 --quiet origin --no-tags +refs/heads/common-android13-5.15-2024-11:refs/remotes/origin/common-android13-5.15-2024-11 2>&1
+: load refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/manifests.git
+: git symbolic-ref -m manifest set to refs/heads/common-android13-5.15-2024-11 refs/remotes/m/common-android13-5.15-2024-11 refs/remotes/origin/common-android13-5.15-2024-11 1>| 2>|
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/manifests.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/manifests.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/external/bazel-skylib.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/external/python/absl-py.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/external/stardoc.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/kernel/configs.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/kernel/tests.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/asuite.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/bazel/linux-x86_64.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/build-tools.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/ndk-r23.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/tradefed.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/tools/mkbootimg.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/clang/host/linux-x86.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/jdk/jdk11.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/kernel-build-tools.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/build/bazel_common_rules.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/build/kernel.git
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/common.git
+: git rev-list refs/tags/android13-5.15-2024-11_r11 -1 1>| 2>|
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/common-modules/virtual-device.git
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/build/bazel_common_rules.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/build/kernel.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/common.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/common-modules/virtual-device.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/external/bazel-skylib.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/external/python/absl-py.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/external/stardoc.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/kernel/configs.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/kernel/tests.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/asuite.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/bazel/linux-x86_64.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/build-tools.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/clang/host/linux-x86.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/jdk/jdk11.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/kernel-build-tools.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/ndk-r23.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/tradefed.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/tools/mkbootimg.git
+: git -c pack.threads=1 gc --auto 1>| 2>|
+: load refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/repo/.git
+
+: cd /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/repo
+: git rev-list ^HEAD d0e59f73bb91a184e8229807366a252252af6e76 -- 1>| 2>|
+Updating files:  29% (21491/74000)Updating files:  30% (22200/74000)Updating files:  31% (22940/74000)Updating files:  32% (23680/74000)Updating files:  33% (24420/74000)Updating files:  34% (25160/74000)Updating files:  35% (25900/74000)Updating files:  36% (26640/74000)Updating files:  37% (27380/74000)Updating files:  38% (28120/74000)Updating files:  39% (28860/74000)Updating files:  40% (29600/74000)Updating files:  41% (30340/74000)Updating files:  42% (31080/74000)Updating files:  43% (31820/74000)Updating files:  43% (32085/74000)Updating files:  44% (32560/74000)Updating files:  45% (33300/74000)Updating files:  46% (34040/74000)Updating files:  47% (34780/74000)Updating files:  48% (35520/74000)Updating files:  49% (36260/74000)Updating files:  50% (37000/74000)Updating files:  51% (37740/74000)Updating files:  52% (38480/74000)Updating files:  53% (39220/74000)Updating files:  54% (39960/74000)Updating files:  55% (40700/74000)Updating files:  56% (41440/74000)Updating files:  57% (42180/74000)Updating files:  58% (42920/74000)Updating files:  59% (43660/74000)Updating files:  60% (44400/74000)Updating files:  61% (45140/74000)Updating files:  61% (45276/74000)Updating files:  62% (45880/74000)Updating files:  63% (46620/74000)Updating files:  64% (47360/74000)Updating files:  65% (48100/74000)Updating files:  66% (48840/74000)Updating files:  67% (49580/74000)Updating files:  68% (50320/74000)Updating files:  69% (51060/74000)Updating files:  70% (51800/74000)Updating files:  71% (52540/74000)Updating files:  72% (53280/74000)Updating files:  73% (54020/74000)Updating files:  74% (54760/74000)Updating files:  75% (55500/74000)Updating files:  76% (56240/74000)Updating files:  77% (56980/74000)Updating files:  78% (57720/74000)Updating files:  79% (58460/74000)Updating files:  80% (59200/74000)Updating files:  80% (59701/74000)Updating files:  81% (59940/74000)Updating files:  82% (60680/74000)Updating files:  83% (61420/74000)Updating files:  84% (62160/74000)Updating files:  85% (62900/74000)Updating files:  86% (63640/74000)Updating files:  87% (64380/74000)Updating files:  88% (65120/74000)Updating files:  89% (65860/74000)Updating files:  90% (66600/74000)Updating files:  91% (67340/74000)Updating files:  92% (68080/74000)Updating files:  93% (68820/74000)Updating files:  94% (69560/74000)Updating files:  95% (70300/74000)Updating files:  96% (71040/74000)Updating files:  97% (71780/74000)Updating files:  98% (72520/74000)Updating files:  99% (73260/74000)Updating files: 100% (74000/74000)Updating files: 100% (74000/74000), done.
+Updating files:  11% (796/7226)Updating files:  12% (868/7226)Updating files:  13% (940/7226)Updating files:  14% (1012/7226)Updating files:  15% (1084/7226)Updating files:  16% (1157/7226)Updating files:  17% (1229/7226)Updating files:  18% (1301/7226)Updating files:  19% (1373/7226)Updating files:  20% (1446/7226)Updating files:  21% (1518/7226)Updating files:  22% (1590/7226)Updating files:  23% (1662/7226)Updating files:  24% (1735/7226)Updating files:  25% (1807/7226)Updating files:  26% (1879/7226)Updating files:  27% (1952/7226)Updating files:  28% (2024/7226)Updating files:  29% (2096/7226)Updating files:  30% (2168/7226)Updating files:  31% (2241/7226)Updating files:  32% (2313/7226)Updating files:  33% (2385/7226)Updating files:  34% (2457/7226)Updating files:  35% (2530/7226)Updating files:  36% (2602/7226)Updating files:  37% (2674/7226)Updating files:  38% (2746/7226)Updating files:  39% (2819/7226)Updating files:  40% (2891/7226)Updating files:  41% (2963/7226)Updating files:  42% (3035/7226)Updating files:  43% (3108/7226)Updating files:  44% (3180/7226)Updating files:  45% (3252/7226)Updating files:  46% (3324/7226)Updating files:  47% (3397/7226)Updating files:  48% (3469/7226)Updating files:  49% (3541/7226)Updating files:  50% (3613/7226)Updating files:  51% (3686/7226)Updating files:  52% (3758/7226)Updating files:  53% (3830/7226)Updating files:  54% (3903/7226)Updating files:  55% (3975/7226)Updating files:  56% (4047/7226)Updating files:  57% (4119/7226)Updating files:  58% (4192/7226)Updating files:  59% (4264/7226)Updating files:  60% (4336/7226)Updating files:  61% (4408/7226)Updating files:  62% (4481/7226)Updating files:  63% (4553/7226)Updating files:  64% (4625/7226)Updating files:  65% (4697/7226)Updating files:  66% (4770/7226)Updating files:  67% (4842/7226)Updating files:  68% (4914/7226)Updating files:  69% (4986/7226)Updating files:  70% (5059/7226)Updating files:  71% (5131/7226)Updating files:  72% (5203/7226)Updating files:  73% (5275/7226)Updating files:  74% (5348/7226)Updating files:  75% (5420/7226)Updating files:  76% (5492/7226)Updating files:  77% (5565/7226)Updating files:  78% (5637/7226)Updating files:  78% (5646/7226)Updating files:  79% (5709/7226)Updating files:  80% (5781/7226)Updating files:  81% (5854/7226)Updating files:  82% (5926/7226)Updating files:  83% (5998/7226)Updating files:  84% (6070/7226)Updating files:  85% (6143/7226)Updating files:  86% (6215/7226)Updating files:  87% (6287/7226)Updating files:  88% (6359/7226)Updating files:  89% (6432/7226)Updating files:  90% (6504/7226)Updating files:  91% (6576/7226)Updating files:  92% (6648/7226)Updating files:  93% (6721/7226)Updating files:  94% (6793/7226)Updating files:  95% (6865/7226)Updating files:  96% (6937/7226)Updating files:  97% (7010/7226)Updating files:  98% (7082/7226)Updating files:  99% (7154/7226)Updating files: 100% (7226/7226)Updating files: 100% (7226/7226), done.
+Updating files:   0% (32/6470)Updating files:   0% (60/6470)Updating files:   1% (65/6470)Updating files:   2% (130/6470)Updating files:   3% (195/6470)Updating files:   4% (259/6470)Updating files:   5% (324/6470)Updating files:   6% (389/6470)Updating files:   7% (453/6470)Updating files:   8% (518/6470)Updating files:   9% (583/6470)Updating files:  10% (647/6470)Updating files:  11% (712/6470)Updating files:  12% (777/6470)Updating files:  13% (842/6470)Updating files:  14% (906/6470)Updating files:  15% (971/6470)Updating files:  16% (1036/6470)Updating files:  17% (1100/6470)Updating files:  18% (1165/6470)Updating files:  19% (1230/6470)Updating files:  20% (1294/6470)Updating files:  21% (1359/6470)Updating files:  22% (1424/6470)Updating files:  23% (1489/6470)Updating files:  24% (1553/6470)Updating files:  25% (1618/6470)Updating files:  26% (1683/6470)Updating files:  27% (1747/6470)Updating files:  28% (1812/6470)Updating files:  29% (1877/6470)Updating files:  30% (1941/6470)Updating files:  31% (2006/6470)Updating files:  32% (2071/6470)Updating files:  33% (2136/6470)Updating files:  34% (2200/6470)Updating files:  35% (2265/6470)Updating files:  36% (2330/6470)Updating files:  37% (2394/6470)Updating files:  38% (2459/6470)Updating files:  39% (2524/6470)Updating files:  40% (2588/6470)Updating files:  41% (2653/6470)Updating files:  42% (2718/6470)Updating files:  43% (2783/6470)Updating files:  44% (2847/6470)Updating files:  45% (2912/6470)Updating files:  46% (2977/6470)Updating files:  47% (3041/6470)Updating files:  48% (3106/6470)Updating files:  49% (3171/6470)Updating files:  50% (3235/6470)Updating files:  51% (3300/6470)Updating files:  52% (3365/6470)Updating files:  53% (3430/6470)Updating files:  54% (3494/6470)Updating files:  55% (3559/6470)Updating files:  56% (3624/6470)Updating files:  57% (3688/6470)Updating files:  58% (3753/6470)Updating files:  59% (3818/6470)Updating files:  60% (3882/6470)Updating files:  61% (3947/6470)Updating files:  62% (4012/6470)Updating files:  63% (4077/6470)Updating files:  64% (4141/6470)Updating files:  65% (4206/6470)Updating files:  66% (4271/6470)Updating files:  67% (4335/6470)Updating files:  68% (4400/6470)Updating files:  69% (4465/6470)Updating files:  69% (4494/6470)Updating files:  70% (4529/6470)Updating files:  71% (4594/6470)Updating files:  72% (4659/6470)Updating files:  73% (4724/6470)Updating files:  74% (4788/6470)Updating files:  74% (4794/6470)Updating files:  74% (4804/6470)Updating files:  74% (4808/6470)Updating files:  75% (4853/6470)Updating files:  76% (4918/6470)Updating files:  77% (4982/6470)Updating files:  78% (5047/6470)Updating files:  79% (5112/6470)Updating files:  80% (5176/6470)Updating files:  81% (5241/6470)Updating files:  82% (5306/6470)Updating files:  83% (5371/6470)Updating files:  84% (5435/6470)Updating files:  85% (5500/6470)Updating files:  86% (5565/6470)Updating files:  87% (5629/6470)Updating files:  88% (5694/6470)Updating files:  89% (5759/6470)Updating files:  90% (5823/6470)Updating files:  91% (5888/6470)Updating files:  92% (5953/6470)Updating files:  93% (6018/6470)Updating files:  94% (6082/6470)Updating files:  95% (6147/6470)Updating files:  96% (6212/6470)Updating files:  97% (6276/6470)Updating files:  97% (6306/6470)Updating files:  98% (6341/6470)Updating files:  99% (6406/6470)Updating files:  99% (6466/6470)Updating files: 100% (6470/6470)Updating files: 100% (6470/6470), done.
+Updating files:  96% (425/439)Updating files:  97% (426/439)Updating files:  98% (431/439)Updating files:  99% (435/439)Updating files: 100% (439/439)Updating files: 100% (439/439), done.
+Updating files:  21% (1739/7985)Updating files:  22% (1757/7985)Updating files:  23% (1837/7985)Updating files:  24% (1917/7985)Updating files:  25% (1997/7985)Updating files:  26% (2077/7985)Updating files:  27% (2156/7985)Updating files:  28% (2236/7985)Updating files:  29% (2316/7985)Updating files:  30% (2396/7985)Updating files:  31% (2476/7985)Updating files:  32% (2556/7985)Updating files:  33% (2636/7985)Updating files:  33% (2696/7985)Updating files:  34% (2715/7985)Updating files:  35% (2795/7985)Updating files:  35% (2830/7985)Updating files:  36% (2875/7985)Updating files:  37% (2955/7985)Updating files:  37% (3034/7985)Updating files:  38% (3035/7985)Updating files:  39% (3115/7985)Updating files:  39% (3167/7985)Updating files:  39% (3178/7985)Updating files:  39% (3182/7985)Updating files:  40% (3194/7985)Updating files:  41% (3274/7985)Updating files:  42% (3354/7985)Updating files:  43% (3434/7985)Updating files:  44% (3514/7985)Updating files:  45% (3594/7985)Updating files:  46% (3674/7985)Updating files:  47% (3753/7985)Updating files:  48% (3833/7985)Updating files:  49% (3913/7985)Updating files:  50% (3993/7985)Updating files:  51% (4073/7985)Updating files:  52% (4153/7985)Updating files:  53% (4233/7985)Updating files:  54% (4312/7985)Updating files:  55% (4392/7985)Updating files:  56% (4472/7985)Updating files:  57% (4552/7985)Updating files:  58% (4632/7985)Updating files:  59% (4712/7985)Updating files:  60% (4791/7985)Updating files:  61% (4871/7985)Updating files:  62% (4951/7985)Updating files:  63% (5031/7985)Updating files:  64% (5111/7985)Updating files:  65% (5191/7985)Updating files:  66% (5271/7985)Updating files:  67% (5350/7985)Updating files:  68% (5430/7985)Updating files:  69% (5510/7985)Updating files:  70% (5590/7985)Updating files:  71% (5670/7985)Updating files:  72% (5750/7985)Updating files:  73% (5830/7985)Updating files:  74% (5909/7985)Updating files:  75% (5989/7985)Updating files:  76% (6069/7985)Updating files:  77% (6149/7985)Updating files:  78% (6229/7985)Updating files:  79% (6309/7985)Updating files:  80% (6388/7985)Updating files:  81% (6468/7985)Updating files:  81% (6509/7985)Updating files:  82% (6548/7985)Updating files:  83% (6628/7985)Updating files:  84% (6708/7985)Updating files:  85% (6788/7985)Updating files:  86% (6868/7985)Updating files:  86% (6915/7985)Updating files:  87% (6947/7985)Updating files:  88% (7027/7985)Updating files:  89% (7107/7985)Updating files:  90% (7187/7985)Updating files:  91% (7267/7985)Updating files:  92% (7347/7985)Updating files:  93% (7427/7985)Updating files:  93% (7462/7985)Updating files:  94% (7506/7985)Updating files:  95% (7586/7985)Updating files:  96% (7666/7985)Updating files:  97% (7746/7985)Updating files:  97% (7818/7985)Updating files:  98% (7826/7985)Updating files:  99% (7906/7985)Updating files: 100% (7985/7985)Updating files: 100% (7985/7985), done.
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/build/bazel_common_rules.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/build/kernel.git
+
+: export GIT_DIR=/home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/common.git
+: git rev-list refs/tags/android13-5.15-2024-11_r11 -1 1>| 2>|
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/common-modules/virtual-device.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/external/bazel-skylib.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/external/python/absl-py.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/external/stardoc.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/kernel/configs.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/kernel/tests.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/asuite.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/bazel/linux-x86_64.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/build-tools.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/clang/host/linux-x86.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/jdk/jdk11.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/kernel-build-tools.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/ndk-r23.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/prebuilts/tradefed.git
+: scan refs /home/runner/work/GKI_ReSukiSU_SUSFS/GKI_ReSukiSU_SUSFS/kernel/.repo/projects/tools/mkbootimg.git
+: git config --get trace2.eventtarget 1>| 2>|
+repo sync has finished successfully.
+==> Kernel version:
+# SPDX-License-Identifier: GPL-2.0
+VERSION = 5
+PATCHLEVEL = 15
+SUBLEVEL = 167
+EXTRAVERSION =

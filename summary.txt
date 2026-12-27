@@ -1,0 +1,4 @@
+repo=yuweiyuan21-cell/GKI_ReSukiSU_SUSFS
+run=52056621222
+run_number=3
+sha=2873a9b394d40c33de60d9bae27b5d1742763f37

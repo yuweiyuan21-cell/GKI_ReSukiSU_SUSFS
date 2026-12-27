@@ -1,0 +1,37 @@
+Applying 28 patches
+>> 0004-ANDROID-binder-sync-binder_alloc_new_buf_locked-to-a.patch
+>> 0005-FROMGIT-binder-fix-async-space-check-for-0-sized-buf.patch
+>> 0006-FROMGIT-binder-fix-unused-alloc-free_async_space.patch
+>> 0007-FROMGIT-binder-remove-extern-from-function-prototype.patch
+>> 0008-FROMGIT-binder-keep-vma-addresses-type-as-unsigned-l.patch
+>> 0009-FROMGIT-binder-split-up-binder_update_page_range.patch
+>> 0010-FROMGIT-binder-do-unlocked-work-in-binder_alloc_new_.patch
+>> 0011-FROMGIT-binder-remove-pid-param-in-binder_alloc_new_.patch
+>> 0012-FROMGIT-binder-separate-the-no-space-debugging-logic.patch
+>> 0013-FROMGIT-binder-relocate-low-space-calculation.patch
+>> 0014-BACKPORT-FROMGIT-binder-relocate-binder_alloc_clear_.patch
+>> 0015-BACKPORT-FROMGIT-binder-refactor-page-range-allocati.patch
+>> 0016-FROMGIT-binder-malloc-new_buffer-outside-of-locks.patch
+>> 0017-FROMGIT-binder-initialize-lru-pages-in-mmap-callback.patch
+>> 0018-BACKPORT-FROMGIT-binder-perform-page-installation-ou.patch
+>> 0019-FROMGIT-binder-remove-redundant-debug-log.patch
+>> 0020-FROMGIT-binder-make-oversized-buffer-code-more-reada.patch
+>> 0021-UPSTREAM-drivers-android-remove-redundant-ret-variab.patch
+>> 0022-BACKPORT-FROMGIT-binder-rename-lru-shrinker-utilitie.patch
+>> 0023-FROMGIT-binder-document-the-final-page-calculation.patch
+>> 0024-FROMGIT-binder-collapse-print_binder_buffer-into-cal.patch
+>> 0025-FROMGIT-binder-refactor-binder_delete_free_buffer.patch
+>> 0026-FROMGIT-binder-avoid-user-addresses-in-debug-logs.patch
+>> 0027-BACKPORT-FROMGIT-binder-reverse-locking-order-in-shr.patch
+>> 0028-BACKPORT-FROMGIT-binder-switch-alloc-mutex-to-spinlo.patch
+>> 0029-ANDROID-binder-fix-KMI-break-due-to-address-type-cha.patch
+>> 0030-ANDROID-binder-fix-KMI-break-due-to-alloc-lock.patch
+>> 0031-ANDROID-binder-struct-binder_proc_wrap.patch
+==> Patched files:
+ drivers/android/binder.c                |  10 +-
+ drivers/android/binder_alloc.c          | 858 ++++++++++++++++----------------
+ drivers/android/binder_alloc.h          |  65 +--
+ drivers/android/binder_alloc_selftest.c |  18 +-
+ drivers/android/binder_internal.h       |  70 +++
+ drivers/android/binder_trace.h          |   4 +-
+ 6 files changed, 547 insertions(+), 478 deletions(-)
