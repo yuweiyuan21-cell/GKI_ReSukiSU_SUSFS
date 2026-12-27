@@ -21,9 +21,13 @@ jobs:
       RELEASE_TAG: android13-5.15-2024-11_r11
       KERNEL_DIR: ${{ github.workspace }}/kernel
       OUT_ZIP: fuxi-binder-5.15.167-ak3.zip
+      LOG_DIR: ${{ runner.temp }}/logs
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+
+      - name: Prepare log directory
+        run: mkdir -p "$LOG_DIR"
 
       - name: Free disk space
         uses: endersonmenezes/free-disk-space@v3
@@ -38,6 +42,8 @@ jobs:
 
       - name: Install dependencies
         run: |
+          set -euo pipefail
+          exec > >(tee -a "$LOG_DIR/install.log") 2>&1
           sudo apt-get update
           sudo apt-get install -y ccache python3 python-is-python3 git curl \
             build-essential libssl-dev bison flex libelf-dev dwarves \
@@ -46,6 +52,7 @@ jobs:
       - name: Init and sync kernel source
         run: |
           set -euo pipefail
+          exec > >(tee -a "$LOG_DIR/sync.log") 2>&1
           mkdir -p "$KERNEL_DIR"
           cd "$KERNEL_DIR"
           git config --global user.email "actions@github.com"
@@ -57,9 +64,10 @@ jobs:
           ./repo init --depth=1 -u https://android.googlesource.com/kernel/manifest \
             -b "common-${FORMATTED_BRANCH}" --repo-rev=v2.16
           echo "==> Pin kernel/common to release tag ${RELEASE_TAG}"
-          sed -i "s|revision=\"common-${FORMATTED_BRANCH}\"|revision=\"refs/tags/${RELEASE_TAG}\"|" \
+          sed -i "s|revision=\"${FORMATTED_BRANCH}\"|revision=\"refs/tags/${RELEASE_TAG}\"|" \
             .repo/manifests/default.xml
-          grep -qF "refs/tags/${RELEASE_TAG}" .repo/manifests/default.xml
+          grep -n 'kernel/common' .repo/manifests/default.xml
+          grep -qF "revision=\"refs/tags/${RELEASE_TAG}\"" .repo/manifests/default.xml
           echo "==> repo sync"
           ./repo --trace sync -c "-j$(nproc --all)" --no-tags --fail-fast
           echo "==> Kernel version:"
@@ -68,6 +76,7 @@ jobs:
       - name: Apply binder backport patches
         run: |
           set -euo pipefail
+          exec > >(tee -a "$LOG_DIR/patches.log") 2>&1
           cd "$KERNEL_DIR/common"
           shopt -s nullglob
           patches=("$GITHUB_WORKSPACE"/binder-patches/*.patch)
@@ -84,6 +93,7 @@ jobs:
         working-directory: ${{ github.workspace }}/kernel
         run: |
           set -euo pipefail
+          exec > >(tee -a "$LOG_DIR/build.log") 2>&1
           export CCACHE_DIR="$HOME/.ccache"
           export CCACHE_COMPILERCHECK="%compiler% -dumpmachine; %compiler% -dumpversion"
           export CCACHE_NOHASHDIR=true
@@ -97,6 +107,7 @@ jobs:
       - name: Package AnyKernel3
         run: |
           set -euo pipefail
+          exec > >(tee -a "$LOG_DIR/package.log") 2>&1
           cd "$GITHUB_WORKSPACE"
           git clone --depth=1 -b gki-2.0 https://github.com/WildKernels/AnyKernel3.git ak3
           rm -rf ak3/.git
@@ -168,3 +179,27 @@ jobs:
             "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
             HEAD:refs/heads/artifacts-fuxi-binder
           echo "Published to branch artifacts-fuxi-binder"
+
+      - name: Publish failure logs
+        if: failure()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          PUB="$RUNNER_TEMP/publogs"
+          rm -rf "$PUB"
+          mkdir -p "$PUB"
+          if [ -d "$LOG_DIR" ]; then cp -r "$LOG_DIR"/. "$PUB"/ || true; fi
+          printf 'repo=%s\nrun=%s\nrun_number=%s\nsha=%s\n' \
+            "$GITHUB_REPOSITORY" "$GITHUB_RUN_ID" "$GITHUB_RUN_NUMBER" "$GITHUB_SHA" > "$PUB/summary.txt"
+          cd "$PUB"
+          git init -q
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git checkout -q -b artifacts-fuxi-binder-logs
+          git add -A
+          git commit -q -m "failure logs run ${GITHUB_RUN_NUMBER}"
+          git push -q -f \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            HEAD:refs/heads/artifacts-fuxi-binder-logs
+          echo "Published failure logs to artifacts-fuxi-binder-logs"
