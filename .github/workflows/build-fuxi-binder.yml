@@ -19,7 +19,7 @@ jobs:
     env:
       FORMATTED_BRANCH: android13-5.15-2024-11
       RELEASE_TAG: android13-5.15-2024-11_r11
-      KERNEL_DIR: ${{ github.workspace }}/kernel
+      KSRC_DIR: ${{ github.workspace }}/kernel
       OUT_ZIP: fuxi-binder-5.15.167-ak3.zip
     steps:
       - name: Checkout
@@ -54,8 +54,8 @@ jobs:
         run: |
           set -euo pipefail
           exec > >(tee -a "$LOG_DIR/sync.log") 2>&1
-          mkdir -p "$KERNEL_DIR"
-          cd "$KERNEL_DIR"
+          mkdir -p "$KSRC_DIR"
+          cd "$KSRC_DIR"
           git config --global user.email "actions@github.com"
           git config --global user.name "github-actions"
           echo "==> Downloading repo tool"
@@ -78,7 +78,7 @@ jobs:
         run: |
           set -euo pipefail
           exec > >(tee -a "$LOG_DIR/patches.log") 2>&1
-          cd "$KERNEL_DIR/common"
+          cd "$KSRC_DIR/common"
           shopt -s nullglob
           patches=("$GITHUB_WORKSPACE"/binder-patches/*.patch)
           echo "Applying ${#patches[@]} patches"
