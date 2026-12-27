@@ -1,0 +1,40 @@
+From a2e69d238052044b42878af57b58f5e48ae5fc68 Mon Sep 17 00:00:00 2001
+From: stic-server-open <1138705738@qq.com>
+Date: Sat, 26 Dec 2026 17:29:26 +0800
+Subject: [PATCH 04/32] ANDROID: binder: sync binder_alloc_new_buf_locked to
+ android14-5.15
+
+* to facilitate the merging of subsequent ("binder: switch alloc->mutex to spinlock_t")
+  This patch merely reorders the context, it does not introduce any functional changes.
+
+Signed-off-by: zhaoyuenan <amktiao030215@gmail.com>
+Change-Id: I5b98677fb3c6d3983dd9d6fcf9041f4f63f45eb8
+
+diff --git a/drivers/android/binder_alloc.c b/drivers/android/binder_alloc.c
+index 3550a9d4e..caaebcea0 100644
+--- a/drivers/android/binder_alloc.c
++++ b/drivers/android/binder_alloc.c
+@@ -407,10 +407,6 @@ static struct binder_buffer *binder_alloc_new_buf_locked(
+ 				alloc->pid, extra_buffers_size);
+ 		return ERR_PTR(-EINVAL);
+ 	}
+-
+-	/* Pad 0-size buffers so they get assigned unique addresses */
+-	size = max(size, sizeof(void *));
+-
+ 	trace_android_vh_binder_alloc_new_buf_locked(size, &alloc->free_async_space, is_async);
+ 	if (is_async &&
+ 	    alloc->free_async_space < size + sizeof(struct binder_buffer)) {
+@@ -420,6 +416,9 @@ static struct binder_buffer *binder_alloc_new_buf_locked(
+ 		return ERR_PTR(-ENOSPC);
+ 	}
+ 
++	/* Pad 0-size buffers so they get assigned unique addresses */
++	size = max(size, sizeof(void *));
++
+ 	while (n) {
+ 		buffer = rb_entry(n, struct binder_buffer, rb_node);
+ 		BUG_ON(!buffer->free);
+-- 
+2.25.1
+

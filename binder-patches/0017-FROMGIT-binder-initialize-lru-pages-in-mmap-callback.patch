@@ -1,0 +1,62 @@
+From e1c16339de278ae4979617dc87fedcc007e9e620 Mon Sep 17 00:00:00 2001
+From: Carlos Llamas <cmllamas@google.com>
+Date: Fri, 1 Dec 2023 17:21:47 +0000
+Subject: [PATCH 17/32] FROMGIT: binder: initialize lru pages in mmap callback
+
+Rather than repeatedly initializing some of the binder_lru_page members
+during binder_alloc_new_buf(), perform this initialization just once in
+binder_alloc_mmap_handler(), after the pages have been created.
+
+Reviewed-by: Alice Ryhl <aliceryhl@google.com>
+Signed-off-by: Carlos Llamas <cmllamas@google.com>
+Link: https://lore.kernel.org/r/20231201172212.1813387-19-cmllamas@google.com
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+
+Bug: 254650075
+(cherry picked from commit 68aef12d094e4c96d972790f1620415460a4f3cf
+ https://git.kernel.org/pub/scm/linux/kernel/git/gregkh/char-misc.git
+ char-misc-next)
+Change-Id: I3197038683f76a5cb98a79d017d1515429df2d73
+Signed-off-by: Carlos Llamas <cmllamas@google.com>
+
+diff --git a/drivers/android/binder_alloc.c b/drivers/android/binder_alloc.c
+index e0e1217f5..f666dd62d 100644
+--- a/drivers/android/binder_alloc.c
++++ b/drivers/android/binder_alloc.c
+@@ -275,9 +275,6 @@ static int binder_allocate_page_range(struct binder_alloc *alloc,
+ 
+ 		trace_binder_alloc_page_start(alloc, index);
+ 
+-		page->alloc = alloc;
+-		INIT_LIST_HEAD(&page->lru);
+-
+ 		ret = binder_install_single_page(alloc, page, page_addr);
+ 		if (ret) {
+ 			binder_free_page_range(alloc, start, page_addr);
+@@ -805,9 +802,9 @@ void binder_alloc_free_buf(struct binder_alloc *alloc,
+ int binder_alloc_mmap_handler(struct binder_alloc *alloc,
+ 			      struct vm_area_struct *vma)
+ {
+-	int ret;
+-	const char *failure_string;
+ 	struct binder_buffer *buffer;
++	const char *failure_string;
++	int ret, i;
+ 
+ 	if (unlikely(vma->vm_mm != alloc->vma_vm_mm)) {
+ 		ret = -EINVAL;
+@@ -836,6 +833,11 @@ int binder_alloc_mmap_handler(struct binder_alloc *alloc,
+ 		goto err_alloc_pages_failed;
+ 	}
+ 
++	for (i = 0; i < alloc->buffer_size / PAGE_SIZE; i++) {
++		alloc->pages[i].alloc = alloc;
++		INIT_LIST_HEAD(&alloc->pages[i].lru);
++	}
++
+ 	buffer = kzalloc(sizeof(*buffer), GFP_KERNEL);
+ 	if (!buffer) {
+ 		ret = -ENOMEM;
+-- 
+2.25.1
+

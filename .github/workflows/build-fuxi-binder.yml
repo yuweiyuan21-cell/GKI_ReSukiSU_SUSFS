@@ -1,0 +1,170 @@
+name: Build fuxi binder AK3 (5.15.167)
+
+on:
+  push:
+    branches:
+      - fuxi-binder-2024-11
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    env:
+      FORMATTED_BRANCH: android13-5.15-2024-11
+      RELEASE_TAG: android13-5.15-2024-11_r11
+      KERNEL_DIR: ${{ github.workspace }}/kernel
+      OUT_ZIP: fuxi-binder-5.15.167-ak3.zip
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Free disk space
+        uses: endersonmenezes/free-disk-space@v3
+        with:
+          remove_android: true
+          remove_dotnet: true
+          remove_haskell: true
+          remove_tool_cache: true
+          remove_swap: true
+          remove_packages: "azure-cli google-cloud-cli microsoft-edge-stable google-chrome-stable firefox postgresql* temurin-* *llvm* mysql* dotnet-sdk-*"
+          remove_packages_one_command: true
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ccache python3 python-is-python3 git curl \
+            build-essential libssl-dev bison flex libelf-dev dwarves \
+            bc cpio rsync zip unzip patch
+
+      - name: Init and sync kernel source
+        run: |
+          set -euo pipefail
+          mkdir -p "$KERNEL_DIR"
+          cd "$KERNEL_DIR"
+          git config --global user.email "actions@github.com"
+          git config --global user.name "github-actions"
+          echo "==> Downloading repo tool"
+          curl -fsSL --retry 3 https://storage.googleapis.com/git-repo-downloads/repo -o ./repo
+          chmod +x ./repo
+          echo "==> repo init (manifest common-${FORMATTED_BRANCH})"
+          ./repo init --depth=1 -u https://android.googlesource.com/kernel/manifest \
+            -b "common-${FORMATTED_BRANCH}" --repo-rev=v2.16
+          echo "==> Pin kernel/common to release tag ${RELEASE_TAG}"
+          sed -i "s|revision=\"common-${FORMATTED_BRANCH}\"|revision=\"refs/tags/${RELEASE_TAG}\"|" \
+            .repo/manifests/default.xml
+          grep -qF "refs/tags/${RELEASE_TAG}" .repo/manifests/default.xml
+          echo "==> repo sync"
+          ./repo --trace sync -c "-j$(nproc --all)" --no-tags --fail-fast
+          echo "==> Kernel version:"
+          head -5 common/Makefile
+
+      - name: Apply binder backport patches
+        run: |
+          set -euo pipefail
+          cd "$KERNEL_DIR/common"
+          shopt -s nullglob
+          patches=("$GITHUB_WORKSPACE"/binder-patches/*.patch)
+          echo "Applying ${#patches[@]} patches"
+          for p in "${patches[@]}"; do
+            echo ">> $(basename "$p")"
+            git apply --check "$p"
+            git apply "$p"
+          done
+          echo "==> Patched files:"
+          git diff --stat
+
+      - name: Build kernel
+        working-directory: ${{ github.workspace }}/kernel
+        run: |
+          set -euo pipefail
+          export CCACHE_DIR="$HOME/.ccache"
+          export CCACHE_COMPILERCHECK="%compiler% -dumpmachine; %compiler% -dumpversion"
+          export CCACHE_NOHASHDIR=true
+          export CCACHE_HARDLINK=true
+          LTO=thin BUILD_CONFIG=common/build.config.gki.aarch64 build/build.sh \
+            CC="/usr/bin/ccache clang"
+          echo "==> Build output:"
+          ls -lh out/android13-5.15/dist/Image
+          test -s out/android13-5.15/dist/Image
+
+      - name: Package AnyKernel3
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          git clone --depth=1 -b gki-2.0 https://github.com/WildKernels/AnyKernel3.git ak3
+          rm -rf ak3/.git
+          cp kernel/out/android13-5.15/dist/Image ak3/Image
+          python3 - <<'PY'
+          import re
+
+          p = 'ak3/anykernel.sh'
+          s = open(p, 'r', encoding='utf-8').read()
+          s = re.sub(r'^kernel\.string=.*$',
+                     'kernel.string=GKI 5.15.167 + binder backport (SM8550)',
+                     s, count=1, flags=re.M)
+          marker = '\nui_print " "\nui_print "WildKernels Telegram Channel:"'
+          idx = s.find(marker)
+          if idx != -1:
+              footer = (
+                  '\nui_print " "\n'
+                  'ui_print "  GKI 5.15.167 + binder backport"\n'
+                  'ui_print "  Target: Xiaomi 13 (fuxi) / SM8550"\n'
+                  'ui_print " "\n'
+              )
+              s = s[:idx] + footer
+          open(p, 'w', encoding='utf-8').write(s)
+          PY
+          grep -n 'kernel.string\|do.devicecheck\|block=\|GKI 5.15.167' ak3/anykernel.sh
+          cd ak3
+          zip -r9 "$GITHUB_WORKSPACE/$OUT_ZIP" . -x '*.git*'
+          cd "$GITHUB_WORKSPACE"
+          unzip -l "$OUT_ZIP"
+          ls -lh "$OUT_ZIP"
+
+      - name: Upload AK3 artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: fuxi-binder-5.15.167-ak3
+          path: ${{ env.OUT_ZIP }}
+          compression-level: 0
+
+      - name: Publish AK3 to artifacts branch
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          cd "$GITHUB_WORKSPACE"
+          PUB="$RUNNER_TEMP/pub"
+          rm -rf "$PUB"
+          mkdir -p "$PUB"
+          cp "$OUT_ZIP" "$PUB/"
+          cat > "$PUB/README.md" <<'EOF'
+          # fuxi binder AK3 (5.15.167)
+
+          - Base: ACK android13-5.15-2024-11_r11 (5.15.167, bf0a81a7f319)
+          - Patches: android13-5.15 binder backport set (28 patches, 0004-0031)
+          - Build config: gki_defconfig, LTO=thin, BUILD_CONFIG=common/build.config.gki.aarch64
+          - Zip: fuxi-binder-5.15.167-ak3.zip (AnyKernel3 gki-2.0)
+
+          Flash in a custom recovery / Kernel Flashing app:
+            1. Backup current boot partition.
+            2. Flash the zip (AnyKernel3 installs into `boot`).
+          EOF
+          cd "$PUB"
+          git init -q
+          git config user.email "actions@github.com"
+          git config user.name "github-actions"
+          git checkout -q -b artifacts-fuxi-binder
+          git add .
+          git commit -q -m "fuxi binder AK3 5.15.167 (run ${GITHUB_RUN_NUMBER})"
+          git push -q -f \
+            "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" \
+            HEAD:refs/heads/artifacts-fuxi-binder
+          echo "Published to branch artifacts-fuxi-binder"

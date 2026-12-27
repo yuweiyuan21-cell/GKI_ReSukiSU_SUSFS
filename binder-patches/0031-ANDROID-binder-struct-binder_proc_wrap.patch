@@ -1,0 +1,59 @@
+From 804267f2973ea8677aa02c55af6c2f935f01b237 Mon Sep 17 00:00:00 2001
+From: stic-server-open <1138705738@qq.com>
+Date: Sat, 26 Dec 2026 22:07:10 +0800
+Subject: [PATCH 31/32] =?UTF-8?q?ANDROID:=20binder:=20=E4=BF=AE=E5=A4=8D?=
+ =?UTF-8?q?=E9=87=8D=E5=A4=8D=E7=9A=84=20struct=20binder=5Fproc=5Fwrap=20?=
+ =?UTF-8?q?=E7=BB=93=E6=9E=84=E4=BD=93=E5=AE=9A=E4=B9=89?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Google 通用内核在 ded870b6a 引入了 ("ANDROID: binder: fix KMI issues due to frozen notification"),
+该更改引入了个 struct binder_proc_wrap 结构体配合 container_of 修复 KABI 问题,
+我们内核正在移植 mutex->lock 转换为 spinlock->lock 的更改, 该更改 ("ANDROID: binder: fix KMI-break due to alloc->lock")
+又添加了一个名为 struct binder_proc_wrap 结构体, 这会在编译引入错误, 由于该结构体在前, 我们将 struct list_head delivered_freeze 成员移动至上面, 将下面同名结构体使用 #if 0 ..... #endif 忽略
+TODO: *proc_wrapper 和 *binder_proc_wrap_entry 在做同一件事
+
+Signed-off-by: zhaoyuenan <amktiao030215@gmail.com>
+Change-Id: Ib56b3dafc9beff84262af211ca62a30e6d8d6d79
+
+diff --git a/drivers/android/binder_internal.h b/drivers/android/binder_internal.h
+index d6c1e1b01..855698a0b 100644
+--- a/drivers/android/binder_internal.h
++++ b/drivers/android/binder_internal.h
+@@ -476,8 +476,16 @@ struct binder_proc {
+ 	bool oneway_spam_detection_enabled;
+ };
+ 
++/**
++ * struct binder_proc_wrap - wrapper to preserve KMI in binder_proc
++ * @proc:                    binder_proc being wrapped
++ * @delivered_freeze:        list of delivered freeze notification
++ *                           (protected by @inner_lock)
++ * @lock:                    protects binder_alloc fields
++ */
+ struct binder_proc_wrap {
+ 	struct binder_proc proc;
++	struct list_head delivered_freeze;
+ 	spinlock_t lock;
+ };
+ 
+@@ -536,6 +544,7 @@ binder_alloc_get_free_async_space(struct binder_alloc *alloc)
+ 	return free_async_space;
+ }
+ 
++#if 0
+ /**
+  * struct binder_proc_wrap - wrapper to preserve KMI in binder_proc
+  * @proc:                    binder_proc being wrapped
+@@ -546,6 +555,7 @@ struct binder_proc_wrap {
+ 	struct binder_proc proc;
+ 	struct list_head delivered_freeze;
+ };
++#endif
+ 
+ static inline
+ struct binder_proc_wrap *proc_wrapper(struct binder_proc *proc)
+-- 
+2.25.1
+

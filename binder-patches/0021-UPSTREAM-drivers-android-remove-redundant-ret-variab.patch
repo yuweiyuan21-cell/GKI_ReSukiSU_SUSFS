@@ -1,0 +1,48 @@
+From 90a610434a04e062b49de6af18ac457c95bc580a Mon Sep 17 00:00:00 2001
+From: Minghao Chi <chi.minghao@zte.com.cn>
+Date: Tue, 4 Jan 2022 11:35:00 +0000
+Subject: [PATCH 21/32] UPSTREAM: drivers/android: remove redundant ret
+ variable
+
+Return value from list_lru_count() directly instead
+of taking this in another redundant variable.
+
+Reported-by: Zeal Robot <zealci@zte.com.cn>
+Signed-off-by: Minghao Chi <chi.minghao@zte.com.cn>
+Signed-off-by: CGEL ZTE <cgel.zte@gmail.com>
+Link: https://lore.kernel.org/r/20220104113500.602158-1-chi.minghao@zte.com.cn
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+
+Bug: 254650075
+(cherry picked from commit b2fb28dedd39408268db38da98ef9c7d444623ab)
+Change-Id: Ibe0d4a6c93a860e8ca2a3308a7073fa2eff9e785
+Signed-off-by: Carlos Llamas <cmllamas@google.com>
+
+diff --git a/drivers/android/binder_alloc.c b/drivers/android/binder_alloc.c
+index 72b81717d..cb719a216 100644
+--- a/drivers/android/binder_alloc.c
++++ b/drivers/android/binder_alloc.c
+@@ -1159,18 +1159,14 @@ enum lru_status binder_alloc_free_page(struct list_head *item,
+ static unsigned long
+ binder_shrink_count(struct shrinker *shrink, struct shrink_control *sc)
+ {
+-	unsigned long ret = list_lru_count(&binder_alloc_lru);
+-	return ret;
++	return list_lru_count(&binder_alloc_lru);
+ }
+ 
+ static unsigned long
+ binder_shrink_scan(struct shrinker *shrink, struct shrink_control *sc)
+ {
+-	unsigned long ret;
+-
+-	ret = list_lru_walk(&binder_alloc_lru, binder_alloc_free_page,
++	return list_lru_walk(&binder_alloc_lru, binder_alloc_free_page,
+ 			    NULL, sc->nr_to_scan);
+-	return ret;
+ }
+ 
+ static struct shrinker binder_shrinker = {
+-- 
+2.25.1
+

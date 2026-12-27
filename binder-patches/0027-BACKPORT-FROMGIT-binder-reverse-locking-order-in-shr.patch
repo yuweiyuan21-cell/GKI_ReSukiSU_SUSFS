@@ -1,0 +1,123 @@
+From 2a2cbf5a24cfc300be613bb5095f908267c185a2 Mon Sep 17 00:00:00 2001
+From: Carlos Llamas <cmllamas@google.com>
+Date: Fri, 1 Dec 2023 17:21:56 +0000
+Subject: [PATCH 27/32] BACKPORT: FROMGIT: binder: reverse locking order in
+ shrinker callback
+
+The locking order currently requires the alloc->mutex to be acquired
+first followed by the mmap lock. However, the alloc->mutex is converted
+into a spinlock in subsequent commits so the order needs to be reversed
+to avoid nesting the sleeping mmap lock under the spinlock.
+
+The shrinker's callback binder_alloc_free_page() is the only place that
+needs to be reordered since other functions have been refactored and no
+longer nest these locks.
+
+Some minor cosmetic changes are also included in this patch.
+
+Signed-off-by: Carlos Llamas <cmllamas@google.com>
+Link: https://lore.kernel.org/r/20231201172212.1813387-28-cmllamas@google.com
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+
+Bug: 254650075
+(cherry picked from commit e50f4e6cc9bfaca655d3b6a3506d27cf2caa1d40
+ https://git.kernel.org/pub/scm/linux/kernel/git/gregkh/char-misc.git
+ char-misc-next)
+Change-Id: I7f7501945a477ac5571082a5dd2a7934f484b8ab
+[cmllamas: fixed conflicts due to missing e66b77e50522]
+Signed-off-by: Carlos Llamas <cmllamas@google.com>
+
+diff --git a/drivers/android/binder_alloc.c b/drivers/android/binder_alloc.c
+index bcd4344f7..328887f0a 100644
+--- a/drivers/android/binder_alloc.c
++++ b/drivers/android/binder_alloc.c
+@@ -1068,35 +1068,39 @@ enum lru_status binder_alloc_free_page(struct list_head *item,
+ 				       void *cb_arg)
+ 	__must_hold(lock)
+ {
+-	struct mm_struct *mm = NULL;
+-	struct binder_lru_page *page = container_of(item,
+-						    struct binder_lru_page,
+-						    lru);
+-	struct binder_alloc *alloc;
++	struct binder_lru_page *page = container_of(item, typeof(*page), lru);
++	struct binder_alloc *alloc = page->alloc;
++	struct mm_struct *mm = alloc->vma_vm_mm;
++	struct vm_area_struct *vma;
++	struct page *page_to_free;
+ 	unsigned long page_addr;
+ 	size_t index;
+-	struct vm_area_struct *vma;
+ 
+-	alloc = page->alloc;
++	if (!mmget_not_zero(mm))
++		goto err_mmget;
++	if (!mmap_read_trylock(mm))
++		goto err_mmap_read_lock_failed;
+ 	if (!mutex_trylock(&alloc->mutex))
+ 		goto err_get_alloc_mutex_failed;
+-
+ 	if (!page->page_ptr)
+ 		goto err_page_already_freed;
+ 
+ 	index = page - alloc->pages;
+ 	page_addr = alloc->buffer + index * PAGE_SIZE;
+ 
+-	mm = alloc->vma_vm_mm;
+-	if (!mmget_not_zero(mm))
+-		goto err_mmget;
+-	if (!mmap_read_trylock(mm))
+-		goto err_mmap_read_lock_failed;
+ 	vma = vma_lookup(mm, page_addr);
+ 	if (vma && vma != binder_alloc_get_vma(alloc))
+ 		goto err_invalid_vma;
+ 
++	trace_binder_unmap_kernel_start(alloc, index);
++
++	page_to_free = page->page_ptr;
++	page->page_ptr = NULL;
++
++	trace_binder_unmap_kernel_end(alloc, index);
++
+ 	list_lru_isolate(lru, item);
++	mutex_unlock(&alloc->mutex);
+ 	spin_unlock(lock);
+ 
+ 	if (vma) {
+@@ -1106,28 +1110,22 @@ enum lru_status binder_alloc_free_page(struct list_head *item,
+ 
+ 		trace_binder_unmap_user_end(alloc, index);
+ 	}
++
+ 	mmap_read_unlock(mm);
+ 	mmput_async(mm);
+-
+-	trace_binder_unmap_kernel_start(alloc, index);
+-
+-	__free_page(page->page_ptr);
+-	page->page_ptr = NULL;
+-
+-	trace_binder_unmap_kernel_end(alloc, index);
++	__free_page(page_to_free);
+ 
+ 	spin_lock(lock);
+-	mutex_unlock(&alloc->mutex);
+ 	return LRU_REMOVED_RETRY;
+ 
+ err_invalid_vma:
++err_page_already_freed:
++	mutex_unlock(&alloc->mutex);
++err_get_alloc_mutex_failed:
+ 	mmap_read_unlock(mm);
+ err_mmap_read_lock_failed:
+ 	mmput_async(mm);
+ err_mmget:
+-err_page_already_freed:
+-	mutex_unlock(&alloc->mutex);
+-err_get_alloc_mutex_failed:
+ 	return LRU_SKIP;
+ }
+ 
+-- 
+2.25.1
+

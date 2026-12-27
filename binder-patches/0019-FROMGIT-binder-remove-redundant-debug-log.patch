@@ -1,0 +1,37 @@
+From 00bef9ebb451ac7198b3270d37b76459a235114c Mon Sep 17 00:00:00 2001
+From: Carlos Llamas <cmllamas@google.com>
+Date: Fri, 1 Dec 2023 17:21:49 +0000
+Subject: [PATCH 19/32] FROMGIT: binder: remove redundant debug log
+
+The debug information in this statement is already logged earlier in the
+same function. We can get rid of this duplicate log.
+
+Signed-off-by: Carlos Llamas <cmllamas@google.com>
+Reviewed-by: Alice Ryhl <aliceryhl@google.com>
+Link: https://lore.kernel.org/r/20231201172212.1813387-21-cmllamas@google.com
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+
+Bug: 254650075
+(cherry picked from commit 258ce20ede33c551002705fa1488864fb287752c
+ https://git.kernel.org/pub/scm/linux/kernel/git/gregkh/char-misc.git
+ char-misc-next)
+Change-Id: Ie533a55ea10b2af927004f1d0e244b386ba25360
+Signed-off-by: Carlos Llamas <cmllamas@google.com>
+
+diff --git a/drivers/android/binder_alloc.c b/drivers/android/binder_alloc.c
+index 46dad90f0..377f18fd3 100644
+--- a/drivers/android/binder_alloc.c
++++ b/drivers/android/binder_alloc.c
+@@ -515,9 +515,6 @@ static struct binder_buffer *binder_alloc_new_buf_locked(
+ 	buffer->free = 0;
+ 	buffer->allow_user_free = 0;
+ 	binder_insert_allocated_buffer_locked(alloc, buffer);
+-	binder_alloc_debug(BINDER_DEBUG_BUFFER_ALLOC,
+-		     "%d: binder_alloc_buf size %zd got %pK\n",
+-		      alloc->pid, size, buffer);
+ 	buffer->async_transaction = is_async;
+ 	buffer->oneway_spam_suspect = false;
+ 	if (is_async) {
+-- 
+2.25.1
+

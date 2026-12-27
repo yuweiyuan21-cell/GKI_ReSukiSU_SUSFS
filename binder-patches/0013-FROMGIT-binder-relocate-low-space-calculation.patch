@@ -1,0 +1,65 @@
+From 16ac023750c0cd55f0a40bde98e0abbb11107742 Mon Sep 17 00:00:00 2001
+From: Carlos Llamas <cmllamas@google.com>
+Date: Fri, 1 Dec 2023 17:21:43 +0000
+Subject: [PATCH 13/32] FROMGIT: binder: relocate low space calculation
+
+Move the low async space calculation to debug_low_async_space_locked().
+This logic not only fits better here but also offloads some of the many
+tasks currently done in binder_alloc_new_buf_locked().
+
+No functional change in this patch.
+
+Reviewed-by: Alice Ryhl <aliceryhl@google.com>
+Signed-off-by: Carlos Llamas <cmllamas@google.com>
+Link: https://lore.kernel.org/r/20231201172212.1813387-15-cmllamas@google.com
+Signed-off-by: Greg Kroah-Hartman <gregkh@linuxfoundation.org>
+
+Bug: 254650075
+(cherry picked from commit c13500eaabd2343aa4cbb76b54ec624cb0c0ef8d
+ https://git.kernel.org/pub/scm/linux/kernel/git/gregkh/char-misc.git
+ char-misc-next)
+Change-Id: I1b396f59f2a5b6640d8664767f2d45a675af7197
+Signed-off-by: Carlos Llamas <cmllamas@google.com>
+
+diff --git a/drivers/android/binder_alloc.c b/drivers/android/binder_alloc.c
+index 6ccbf9553..04743885d 100644
+--- a/drivers/android/binder_alloc.c
++++ b/drivers/android/binder_alloc.c
+@@ -372,6 +372,15 @@ static bool debug_low_async_space_locked(struct binder_alloc *alloc)
+ 	size_t num_buffers = 0;
+ 	struct rb_node *n;
+ 
++	/*
++	 * Only start detecting spammers once we have less than 20% of async
++	 * space left (which is less than 10% of total buffer size).
++	 */
++	if (alloc->free_async_space >= alloc->buffer_size / 10) {
++		alloc->oneway_spam_detected = false;
++		return false;
++	}
++
+ 	for (n = rb_first(&alloc->allocated_buffers); n != NULL;
+ 		 n = rb_next(n)) {
+ 		buffer = rb_entry(n, struct binder_buffer, rb_node);
+@@ -494,16 +503,8 @@ static struct binder_buffer *binder_alloc_new_buf_locked(
+ 		binder_alloc_debug(BINDER_DEBUG_BUFFER_ALLOC_ASYNC,
+ 			     "%d: binder_alloc_buf size %zd async free %zd\n",
+ 			      alloc->pid, size, alloc->free_async_space);
+-		if (alloc->free_async_space < alloc->buffer_size / 10) {
+-			/*
+-			 * Start detecting spammers once we have less than 20%
+-			 * of async space left (which is less than 10% of total
+-			 * buffer size).
+-			 */
+-			buffer->oneway_spam_suspect = debug_low_async_space_locked(alloc);
+-		} else {
+-			alloc->oneway_spam_detected = false;
+-		}
++		if (debug_low_async_space_locked(alloc))
++			buffer->oneway_spam_suspect = true;
+ 	}
+ 
+ 	return buffer;
+-- 
+2.25.1
+
