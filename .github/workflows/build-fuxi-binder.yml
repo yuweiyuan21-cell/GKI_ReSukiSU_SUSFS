@@ -21,13 +21,14 @@ jobs:
       RELEASE_TAG: android13-5.15-2024-11_r11
       KERNEL_DIR: ${{ github.workspace }}/kernel
       OUT_ZIP: fuxi-binder-5.15.167-ak3.zip
-      LOG_DIR: ${{ runner.temp }}/logs
     steps:
       - name: Checkout
         uses: actions/checkout@v6
 
       - name: Prepare log directory
-        run: mkdir -p "$LOG_DIR"
+        run: |
+          echo "LOG_DIR=$RUNNER_TEMP/logs" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/logs"
 
       - name: Free disk space
         uses: endersonmenezes/free-disk-space@v3
